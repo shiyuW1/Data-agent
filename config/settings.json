@@ -1,0 +1,24 @@
+{
+  "text2sql": {
+    "milvus_uri": "http://localhost:19530",
+    "collection_prefix": "stayinsight_t2sql",
+    "embedding_model": "BAAI/bge-m3",
+    "embedding_revision": null,
+    "embedding_device": "cpu",
+    "embedding_batch_size": 4,
+    "embedding_max_length": 2048,
+    "top_k_per_type": 3,
+    "max_attempts": 5,
+    "max_result_rows": 100,
+    "sql_timeout_seconds": 5
+  },
+  "workflow": {
+    "schema_version": 1,
+    "max_model_calls": 20,
+    "max_tool_calls": 15,
+    "max_action_repairs": 5,
+    "max_elapsed_seconds": 300,
+    "max_analysis_rows": 1000,
+    "max_context_chars": 24000
+  }
+}

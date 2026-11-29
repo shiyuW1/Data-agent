@@ -1,0 +1,171 @@
+{
+  "dataset_id": "stayinsight_business_synthetic_v1",
+  "synthetic": true,
+  "database": "data/stayinsight_business_v1.sqlite",
+  "booking_date_range": [
+    "2026-08-01",
+    "2026-10-29"
+  ],
+  "stat_date_range": [
+    "2026-08-01",
+    "2026-10-29"
+  ],
+  "as_of_date": "2026-11-10",
+  "schema_file": "sql/business_schema.sql",
+  "documentation": "docs/architecture/business_data_model.md",
+  "integration_status": "text2sql_and_investigation_v1",
+  "analysis_views": {
+    "v_order_detail": {
+      "grain": "one order",
+      "default_time_column": "booking_date",
+      "alternate_time_columns": [
+        "checkin_date"
+      ],
+      "dimensions": [
+        "channel_id",
+        "agent_id",
+        "agent_type",
+        "supply_mode",
+        "city",
+        "hotel_id",
+        "hotel_tier"
+      ],
+      "metrics": {
+        "booked_orders": {
+          "expression": "COUNT(*)",
+          "unit": "order",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "completed_orders": {
+          "expression": "SUM(CASE WHEN order_status='completed' THEN 1 ELSE 0 END)",
+          "unit": "order",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "booked_gmv": {
+          "expression": "SUM(booked_amount_cents)/100.0",
+          "unit": "CNY",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "net_gmv": {
+          "expression": "SUM(net_amount_cents)/100.0",
+          "unit": "CNY",
+          "note": "扣全额退款后的交易额，不是收入或利润",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "cancellation_rate": {
+          "expression": "SUM(CASE WHEN order_status='cancelled' THEN 1 ELSE 0 END)*1.0/NULLIF(COUNT(*),0)",
+          "unit": "ratio",
+          "metric_type": "ratio",
+          "aggregation_rule": "ratio_of_sums",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ],
+          "numerator": "SUM(CASE WHEN order_status='cancelled' THEN 1 ELSE 0 END)",
+          "denominator": "COUNT(*)",
+          "bounded_ratio": true
+        },
+        "booked_room_nights": {
+          "expression": "SUM(booked_room_nights)",
+          "unit": "room_night",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "stayed_room_nights": {
+          "expression": "SUM(stayed_room_nights)",
+          "unit": "room_night",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "booking_average_value": {
+          "expression": "SUM(booked_amount_cents)/100.0/NULLIF(COUNT(*),0)",
+          "unit": "CNY/order",
+          "metric_type": "ratio",
+          "aggregation_rule": "ratio_of_sums",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ],
+          "numerator": "SUM(booked_amount_cents)/100.0",
+          "denominator": "COUNT(*)",
+          "bounded_ratio": false
+        },
+        "amount_per_stayed_room_night": {
+          "expression": "SUM(net_amount_cents)/100.0/NULLIF(SUM(stayed_room_nights),0)",
+          "unit": "CNY/room_night",
+          "metric_type": "ratio",
+          "aggregation_rule": "ratio_of_sums",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ],
+          "numerator": "SUM(net_amount_cents)/100.0",
+          "denominator": "SUM(stayed_room_nights)",
+          "bounded_ratio": false
+        }
+      }
+    },
+    "v_availability_detail": {
+      "grain": "stat_date + route_id",
+      "default_time_column": "stat_date",
+      "dimensions": [
+        "channel_id",
+        "agent_id",
+        "agent_type",
+        "supply_mode",
+        "city",
+        "hotel_id",
+        "hotel_tier"
+      ],
+      "metrics": {
+        "availability_samples": {
+          "expression": "SUM(sample_count)",
+          "unit": "comparison",
+          "metric_type": "additive",
+          "aggregation_rule": "sum_at_disjoint_grain",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ]
+        },
+        "availability_lose_rate": {
+          "expression": "SUM(lose_count)*1.0/NULLIF(SUM(sample_count),0)",
+          "unit": "ratio",
+          "metric_type": "ratio",
+          "aggregation_rule": "ratio_of_sums",
+          "analysis_constraints": [
+            "两期相同口径；分组互斥且覆盖同一总体；缺失记录不得自动视为零"
+          ],
+          "numerator": "SUM(lose_count)",
+          "denominator": "SUM(sample_count)",
+          "bounded_ratio": true
+        }
+      }
+    }
+  },
+  "join_rule": "分别聚合两张事实到相同粒度后再连接，禁止事实明细多对多连接后求和",
+  "unsupported_metrics": [
+    "真实访问转化率",
+    "入住率",
+    "平台佣金收入",
+    "利润"
+  ]
+}

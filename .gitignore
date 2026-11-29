@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.conda/
+__pycache__/
+*.pyc
+.idea/
+outputs/
+.acl-repair/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+# Generated local SQLite data
+data/*.sqlite
+data/*.sqlite-journal
+data/*.sqlite-wal
+data/*.sqlite-shm
